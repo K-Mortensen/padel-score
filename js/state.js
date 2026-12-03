@@ -6,7 +6,13 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 // ─── CONSTANTS ────────────────────────────────────────────────────────────
 const ELO_DEFAULT = 1200;
 const ELO_K = 32;
-const ELO_MIN_GAMES_RANKED = 3;
+const ELO_MIN_GAMES_RANKED = 3; // fallback when the club has no setting
+
+// Per-club threshold (clubs.min_games_ranked) for appearing in the ranked list.
+function getMinGamesRanked() {
+    const v = currentClub?.min_games_ranked;
+    return Number.isInteger(v) && v >= 0 ? v : ELO_MIN_GAMES_RANKED;
+}
 
 // ─── SHARED STATE ─────────────────────────────────────────────────────────
 let appData = { matches: [] };

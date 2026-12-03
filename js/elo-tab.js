@@ -42,11 +42,12 @@ function renderEloTab() {
     const eloData = activeEloFormat === '1v1' ? getElo1v1Ratings() : getEloRatings('2v2');
 
     // Update subtitle
+    const minGames = getMinGamesRanked();
     const desc = document.getElementById('eloHeaderDesc');
     if (desc) {
-        desc.textContent = activeEloFormat === '1v1'
-            ? 'Solo 1v1 rankings · Starting Elo 1200 · K-factor 32 · Min 3 games for ranked status · Click a player for details'
-            : 'Team 2v2 rankings · Starting Elo 1200 · K-factor 32 · Min 3 games for ranked status · Click a player for details';
+        const label = activeEloFormat === '1v1' ? 'Solo 1v1 rankings' : 'Team 2v2 rankings';
+        const minStr = minGames > 0 ? ` · Min ${minGames} game${minGames === 1 ? '' : 's'} for ranked status` : '';
+        desc.textContent = `${label} · Starting Elo ${ELO_DEFAULT} · K-factor ${ELO_K}${minStr} · Click a player for details`;
     }
 
     if (!Object.keys(eloData).length) {
@@ -57,8 +58,8 @@ function renderEloTab() {
     const playerStats = computePlayerStats(activeEloFormat);
 
     const sorted = Object.entries(eloData).sort((a, b) => b[1].rating - a[1].rating);
-    const ranked = sorted.filter(([, d]) => d.gamesPlayed >= ELO_MIN_GAMES_RANKED);
-    const provisional = sorted.filter(([, d]) => d.gamesPlayed < ELO_MIN_GAMES_RANKED);
+    const ranked = sorted.filter(([, d]) => d.gamesPlayed >= minGames);
+    const provisional = sorted.filter(([, d]) => d.gamesPlayed < minGames);
 
     let html = '';
     ranked.forEach(([name, data], idx) => {
@@ -66,7 +67,7 @@ function renderEloTab() {
     });
 
     if (provisional.length) {
-        html += `<div class="elo-section-divider"><span>PROVISIONAL (< ${ELO_MIN_GAMES_RANKED} games)</span></div>`;
+        html += `<div class="elo-section-divider"><span>PROVISIONAL (< ${minGames} games)</span></div>`;
         provisional.forEach(([name, data]) => {
             html += buildEloRow(name, data, null, true, playerStats[name]);
         });

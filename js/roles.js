@@ -249,7 +249,12 @@ function _renderMembersPanel() {
             <div class="settings-label" style="margin-top:16px;">Default role for new members</div>
             <select class="member-role-select" style="width:100%;margin-top:4px;" onchange="saveDefaultRole(this.value)">
                 ${defaultRoleOptionsHTML}
-            </select>` : ''}
+            </select>
+            <div class="settings-label" style="margin-top:16px;">Matches needed to be ranked</div>
+            <input class="modal-name-input" type="number" min="0" max="100" step="1" inputmode="numeric"
+                   style="width:100%;margin-top:4px;" value="${getMinGamesRanked()}"
+                   onchange="saveMinGamesRanked(this)" />
+            <div style="font-size:0.75rem;color:var(--text-muted);margin-top:4px;">Players with fewer played matches (per format) are listed as provisional, without a rank.</div>` : ''}
         </div>`;
 }
 

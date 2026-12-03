@@ -130,6 +130,35 @@ async function saveDefaultRole(roleId) {
     if (sel) sel.value = currentClub.default_role_id || '';
 }
 
+// ─── MIN GAMES FOR RANKED STATUS ──────────────────────────────────────────
+async function saveMinGamesRanked(input) {
+    const value = Number(input.value);
+    if (!Number.isInteger(value) || value < 0 || value > 100) {
+        alert('Enter a whole number between 0 and 100.');
+        input.value = getMinGamesRanked();
+        return;
+    }
+    if (value === getMinGamesRanked()) return;
+
+    const { data, error } = await supabaseClient.from('clubs')
+        .update({ min_games_ranked: value })
+        .eq('id', currentClub.id)
+        .select()
+        .single();
+    if (error) {
+        alert('Error saving setting: ' + error.message);
+        input.value = getMinGamesRanked();
+        return;
+    }
+    currentClub.min_games_ranked = data.min_games_ranked;
+    userClubs = userClubs.map(m =>
+        m.club_id === currentClub.id
+            ? { ...m, clubs: { ...m.clubs, min_games_ranked: data.min_games_ranked } }
+            : m
+    );
+    renderEloTab();
+}
+
 // ─── CREATE CLUB FROM SETTINGS ────────────────────────────────────────────
 async function createClubFromSettings() {
     const nameInput = document.getElementById('settingsNewClubName');
