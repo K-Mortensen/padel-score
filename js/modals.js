@@ -123,9 +123,9 @@ function openPlayerModal(playerName, preferredFmt) {
 
     document.getElementById('pmName').textContent = playerName;
 
-    let eloLine = `2v2 ELO ${currentRating2v2}${(fmt2v2Data?.gamesPlayed ?? 0) >= ELO_MIN_GAMES_RANKED ? '' : ' (Provisional)'}`;
+    let eloLine = `2v2 ELO ${currentRating2v2}${(fmt2v2Data?.gamesPlayed ?? 0) >= getMinGamesRanked() ? '' : ' (Provisional)'}`;
     if (currentRating1v1 !== undefined) {
-        eloLine += `  ·  1v1 ELO ${currentRating1v1}${(fmt1v1Data?.gamesPlayed ?? 0) >= ELO_MIN_GAMES_RANKED ? '' : ' (Provisional)'}`;
+        eloLine += `  ·  1v1 ELO ${currentRating1v1}${(fmt1v1Data?.gamesPlayed ?? 0) >= getMinGamesRanked() ? '' : ' (Provisional)'}`;
     }
     document.getElementById('pmEloDisplay').textContent = eloLine;
 
