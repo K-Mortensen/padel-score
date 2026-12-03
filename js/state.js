@@ -1,3 +1,5 @@
+import { ELO_MIN_GAMES_RANKED } from './config.js';
+
 // Single shared app state. Views read from it; api.js writes to it.
 export const state = {
     user: null,          // auth user merged with profile row
@@ -50,6 +52,12 @@ export function displayName(key) {
 
 export function avatarUrlOf(key) {
     return memberByKey(key)?.profiles?.avatar_url || null;
+}
+
+// Per-club threshold (clubs.min_games_ranked) for appearing on the ladder.
+export function minGamesRanked() {
+    const v = state.club?.min_games_ranked;
+    return Number.isInteger(v) && v >= 0 ? v : ELO_MIN_GAMES_RANKED;
 }
 
 // ─── Permissions ──────────────────────────────────────────────────────────

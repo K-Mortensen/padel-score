@@ -1,5 +1,4 @@
-import { ELO_MIN_GAMES_RANKED } from '../config.js';
-import { state, can, myKey, displayName, memberByKey, keyOf } from '../state.js';
+import { state, minGamesRanked, can, myKey, displayName, memberByKey, keyOf } from '../state.js';
 import { ratings, formTable, playerProfile, matchDeltas, resultFor } from '../elo.js';
 import { esc, icon, avatar, signed, formDots, openSheet, sheetHead, ratingChart, empty, when, plural } from '../ui.js';
 import { noClubState } from './club.js';
@@ -61,7 +60,7 @@ export function render() {
     ${seg}
     ${top.length ? podium(top) : ''}
     ${rest.length ? `<div class="card list-card">${rest.map(([k, p], i) => row(k, p, i + 1 + top.length, form)).join('')}</div>` : ''}
-    ${prov.length ? `<h3 class="month">Provisional · fewer than ${ELO_MIN_GAMES_RANKED} games</h3>
+    ${prov.length ? `<h3 class="month">Provisional · fewer than ${plural(minGamesRanked(), 'game')}</h3>
         <div class="card list-card">${prov.map(([k, p]) => row(k, p, null, form)).join('')}</div>` : ''}`;
 }
 
@@ -102,7 +101,7 @@ function playerSheet(key, pf) {
         <button class="${pf === '2v2' ? 'on' : ''}" data-action="openPlayer" data-key="${esc(key)}" data-fmt="2v2">Doubles</button>
         <button class="${pf === '1v1' ? 'on' : ''}" data-action="openPlayer" data-key="${esc(key)}" data-fmt="1v1">Singles</button></div>` : ''}
     <div class="rating-card">
-        <div><small>Rating</small><b>${main?.rating ?? 1200}</b><span class="muted">${main?.ranked ? rank : `Provisional · ${main?.games || 0}/${ELO_MIN_GAMES_RANKED} games`}</span></div>
+        <div><small>Rating</small><b>${main?.rating ?? 1200}</b><span class="muted">${main?.ranked ? rank : `Provisional · ${main?.games || 0}/${plural(minGamesRanked(), 'game')}`}</span></div>
         ${peak ? `<div class="right"><small>Peak</small><b class="sm">${peak}</b></div>` : ''}
     </div>
     ${ratingChart(main?.history)}
@@ -129,7 +128,7 @@ export const actions = {
             <div class="prose">
                 <p>Everyone starts at <b>1200</b>. After each match the winners take points from the losers — more for beating a stronger team, fewer for beating a weaker one.</p>
                 <p>In doubles, a team's strength is the average of both players, and both partners gain or lose the same amount.</p>
-                <p>Doubles and singles have separate ratings. You appear on the ladder after <b>${ELO_MIN_GAMES_RANKED} matches</b>.</p>
+                <p>Doubles and singles have separate ratings. You appear on the ladder after <b>${plural(minGamesRanked(), 'match')}</b>.</p>
                 <p class="muted">Elo system · K-factor 32 · draws split the points.</p>
             </div>`);
     },

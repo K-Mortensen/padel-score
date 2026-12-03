@@ -150,6 +150,12 @@ export async function setDefaultRole(roleId) {
     patchClub({ default_role_id: data.default_role_id });
 }
 
+export async function setMinGamesRanked(value) {
+    const data = unwrap(await sb.from('clubs').update({ min_games_ranked: value }).eq('id', state.club.id).select().single());
+    patchClub({ min_games_ranked: data.min_games_ranked });
+    invalidate();
+}
+
 // Clubs visible to the user (RLS: public + invite-only + own) with member counts.
 export async function browseClubs() {
     const [{ data: clubs }, { data: reqs }] = await Promise.all([

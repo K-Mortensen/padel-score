@@ -1,5 +1,5 @@
 import { VISIBILITY, PERM_LABELS, ALL_PERMS } from '../config.js';
-import { state, can, isOwner, myPriority, keyOf, memberName } from '../state.js';
+import { state, can, isOwner, myPriority, keyOf, memberName, minGamesRanked } from '../state.js';
 import { ratings, formTable } from '../elo.js';
 import * as api from '../api.js';
 import { esc, icon, avatar, toast, errMsg, openSheet, closeSheet, sheetHead, confirmDialog, promptDialog, busy, empty, plural, when } from '../ui.js';
@@ -164,7 +164,10 @@ function manageMembers() {
     return `<div class="list">${rows}</div>
     ${isOwner() ? `<label class="field"><span>Default role for new members</span>
         <select class="select" data-change="defaultRole"><option value="">No role (can add matches only)</option>
-        ${state.roles.map(r => `<option value="${esc(r.id)}" ${state.club.default_role_id === r.id ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select></label>` : ''}`;
+        ${state.roles.map(r => `<option value="${esc(r.id)}" ${state.club.default_role_id === r.id ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select></label>
+    <label class="field"><span>Matches needed to be ranked</span>
+        <input class="input" type="number" min="0" max="100" step="1" inputmode="numeric" value="${minGamesRanked()}" data-change="minGamesRanked">
+        <small class="hint">Players with fewer matches (per format) are listed as provisional, without a rank.</small></label>` : ''}`;
 }
 
 function manageRoles() {
@@ -384,6 +387,17 @@ export const changes = {
     async defaultRole(el) {
         try { await api.setDefaultRole(el.value); toast('Default role saved'); }
         catch (e) { toast(errMsg(e), 'error'); }
+    },
+    async minGamesRanked(el, app) {
+        const value = Number(el.value);
+        if (!Number.isInteger(value) || value < 0 || value > 100) {
+            toast('Enter a whole number between 0 and 100', 'error');
+            el.value = minGamesRanked();
+            return;
+        }
+        if (value === minGamesRanked()) return;
+        try { await api.setMinGamesRanked(value); toast('Ranking threshold saved'); app.render(); }
+        catch (e) { toast(errMsg(e), 'error'); el.value = minGamesRanked(); }
     },
     async visibility(el, app) {
         try { await api.setVisibility(el.value); toast(`Club is now ${VISIBILITY[el.value].label.toLowerCase()}`); app.render(); }

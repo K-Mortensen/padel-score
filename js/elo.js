@@ -1,5 +1,5 @@
-import { ELO_DEFAULT, ELO_K, ELO_MIN_GAMES_RANKED } from './config.js';
-import { state } from './state.js';
+import { ELO_DEFAULT, ELO_K } from './config.js';
+import { state, minGamesRanked } from './state.js';
 
 // Ratings are derived by replaying every match chronologically, so edits and
 // deletes are always reflected. Results are cached until data changes.
@@ -33,9 +33,9 @@ function compute(fmt) {
         m.teamA.forEach(p => apply(p, dA, m));
         m.teamB.forEach(p => apply(p, dB, m));
     }
-    const players = {};
+    const players = {}, min = minGamesRanked();
     for (const p of Object.keys(ratings)) {
-        players[p] = { rating: ratings[p], history: history[p], games: games[p], ranked: games[p] >= ELO_MIN_GAMES_RANKED };
+        players[p] = { rating: ratings[p], history: history[p], games: games[p], ranked: games[p] >= min };
     }
     return { players, deltas };
 }
